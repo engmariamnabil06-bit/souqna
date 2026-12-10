@@ -12,7 +12,12 @@ export async function PATCH(req: NextRequest) {
     const body = await req.json();
     const orderId = String(body.orderId || "");
     const status = String(body.status || "") as PaymentStatus;
-    if (![PaymentStatus.PAID, PaymentStatus.FAILED].includes(status)) return NextResponse.json({ error: "الحالة غير مسموح بها" }, { status: 400 });
+    if (status !== PaymentStatus.PAID && status !== PaymentStatus.FAILED) {
+  return NextResponse.json(
+    { error: "الحالة غير مسموح بها" },
+    { status: 400 }
+    );
+   }
     const order = await db.order.findUnique({ where: { id: orderId } });
     if (!order) return NextResponse.json({ error: "الطلب غير موجود" }, { status: 404 });
     if (order.status === "CANCELLED") return NextResponse.json({ error: "هذا الطلب ملغى بالفعل ولا يمكن تأكيد تحصيله." }, { status: 409 });
