@@ -53,9 +53,34 @@ export async function PATCH(req: NextRequest) {
     const status = String(body.status || "") as PayoutStatus;
     const reference = String(body.providerReference || "").trim();
     const note = String(body.adminNote || "").slice(0, 1000);
-    if (![PayoutStatus.APPROVED, PayoutStatus.PAID, PayoutStatus.REJECTED].includes(status)) return NextResponse.json({ error: "حالة التسوية غير صالحة" }, { status: 400 });
-    const payout = await db.payoutRequest.findUnique({ where: { id: payoutId } });
-    if (!payout) return NextResponse.json({ error: "طلب السحب غير موجود" }, { status: 404 });
+    if (
+  status !== PayoutStatus.APPROVED &&
+  status !== PayoutStatus.PAID &&
+  status !== PayoutStatus.REJECTED
+ ) {
+  return NextResponse.json(
+    { error: "حالة التسوية غير صالحة" },
+    { status: 400 }
+  );
+  }
+
+      if (!payoutId) {
+      return NextResponse.json(
+        { error: "رقم طلب السحب مطلوب" },
+        { status: 400 }
+      );
+    }
+
+    const payout = await db.payoutRequest.findUnique({
+      where: { id: payoutId }
+    });
+
+    if (!payout) {
+      return NextResponse.json(
+        { error: "طلب السحب غير موجود" },
+        { status: 404 }
+      );
+    }
     if (status === PayoutStatus.APPROVED && payout.status !== PayoutStatus.PENDING) return NextResponse.json({ error: "يمكن اعتماد الطلب المعلق فقط." }, { status: 409 });
     if (status === PayoutStatus.REJECTED && payout.status !== PayoutStatus.PENDING) return NextResponse.json({ error: "يمكن رفض الطلب المعلق فقط." }, { status: 409 });
     if (status === PayoutStatus.PAID && payout.status !== PayoutStatus.APPROVED) return NextResponse.json({ error: "يجب اعتماد طلب السحب أولًا." }, { status: 409 });

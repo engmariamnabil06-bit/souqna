@@ -44,7 +44,21 @@ export async function PATCH(req: NextRequest) {
     }
     if (user.role === Role.CUSTOMER && (!customerAllowed[order.status]?.includes(status) || order.paymentStatus === PaymentStatus.PAID)) return NextResponse.json({ error: "لا يمكن إلغاء الطلب بعد بدء التجهيز أو تأكيد الدفع" }, { status: 409 });
     if (status === "CANCELLED" && order.paymentStatus === PaymentStatus.PAID) return NextResponse.json({ error: "الطلب مدفوع. نفّذي الاسترداد لدى مزود الدفع أولًا؛ الاسترداد المالي الآلي غير مفعّل في هذه النسخة." }, { status: 409 });
-    if (status === "CANCELLED" && [OrderStatus.READY_FOR_PICKUP, OrderStatus.IN_DELIVERY, OrderStatus.DELIVERED].includes(order.status)) return NextResponse.json({ error: "لا يمكن إلغاء طلب خرج للتوصيل أو تم تسليمه. افتحي طلب إرجاع/نزاع مع الإدارة." }, { status: 409 });
+    if (
+  status === "CANCELLED" &&
+  (
+    order.status === OrderStatus.READY_FOR_PICKUP ||
+    order.status === OrderStatus.IN_DELIVERY ||
+    order.status === OrderStatus.DELIVERED
+  )
+) {
+  return NextResponse.json(
+    {
+      error: "لا يمكن إلغاء طلب خرج للتوصيل أو تم تسليمه. افتحي طلب إرجاع/نزاع مع الإدارة."
+    },
+    { status: 409 }
+  );
+}
     const codCollected = body.codCollected === true && order.paymentMethod === "COD" && status === "DELIVERED" && (user.role === Role.COURIER || user.role === Role.ADMIN);
     const updated = await db.$transaction(async tx => {
       if (status === "CANCELLED" && order.status !== "CANCELLED") {
