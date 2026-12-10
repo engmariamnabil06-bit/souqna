@@ -1,0 +1,286 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  SELLER
+  COURIER
+  ADMIN
+}
+enum StoreStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  PROCESSING
+  READY_FOR_PICKUP
+  IN_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+enum PaymentStatus {
+  PENDING
+  REVIEW
+  PAID
+  FAILED
+  REFUNDED
+  COD_PENDING
+}
+enum PaymentMethod {
+  COD
+  BANK_TRANSFER
+  FLUTTERWAVE
+  MYFATOORAH
+  PAYTABS
+  BINANCE_PAY
+}
+enum WalletType {
+  PLATFORM
+  SELLER
+  COURIER
+}
+enum LedgerKind {
+  PLATFORM_COMMISSION
+  PLATFORM_SHIPPING_MARGIN
+  SELLER_EARNING
+  COURIER_EARNING
+  PAYOUT
+  REFUND
+  ADJUSTMENT
+}
+enum PayoutStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
+enum SupportStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  phone String? @unique
+  passwordHash String
+  role Role @default(CUSTOMER)
+  countryCode String @default("SD")
+  preferredCurrency String @default("SDG")
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  store Store?
+  products Product[]
+  orders Order[] @relation("BuyerOrders")
+  courierOrders Order[] @relation("CourierOrders")
+  orderItems OrderItem[] @relation("SellerItems")
+  ledgerEntries LedgerEntry[]
+  payouts PayoutRequest[]
+  supportTickets SupportTicket[]
+}
+
+model Store {
+  id String @id @default(cuid())
+  ownerId String @unique
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name String
+  slug String @unique
+  description String @default("")
+  countryCode String @default("SD")
+  status StoreStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id String @id @default(cuid())
+  name String @unique
+  slug String @unique
+  icon String @default("shopping-bag")
+  products Product[]
+}
+
+model Product {
+  id String @id @default(cuid())
+  sellerId String
+  seller User @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  categoryId String
+  category Category @relation(fields: [categoryId], references: [id])
+  title String
+  description String @default("")
+  imageUrl String @default("/images/product-placeholder.svg")
+  priceMinor Int
+  currency String @default("SDG")
+  stock Int @default(0)
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orderItems OrderItem[]
+  @@index([sellerId, isActive])
+  @@index([categoryId, isActive])
+}
+
+model Order {
+  id String @id @default(cuid())
+  code String @unique
+  buyerId String
+  buyer User @relation("BuyerOrders", fields: [buyerId], references: [id])
+  courierId String?
+  courier User? @relation("CourierOrders", fields: [courierId], references: [id])
+  status OrderStatus @default(PLACED)
+  paymentStatus PaymentStatus @default(PENDING)
+  paymentMethod PaymentMethod
+  currency String
+  subtotalMinor Int
+  shippingFeeMinor Int
+  commissionMinor Int
+  totalMinor Int
+  recipientName String
+  recipientPhone String
+  countryCode String
+  city String
+  addressLine String
+  customerNote String @default("")
+  paymentReference String?
+  deliveredAt DateTime?
+  cashRemittedAt DateTime?
+  cashRemittanceReference String?
+  cashRemittedById String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  items OrderItem[]
+  payment Payment?
+  ledgerEntries LedgerEntry[]
+  payoutRequests PayoutRequest[]
+  @@index([buyerId, createdAt])
+  @@index([courierId, status])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id String @id @default(cuid())
+  orderId String
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product Product @relation(fields: [productId], references: [id])
+  sellerId String
+  seller User @relation("SellerItems", fields: [sellerId], references: [id])
+  titleSnapshot String
+  quantity Int
+  unitPriceMinor Int
+  lineTotalMinor Int
+  commissionMinor Int
+}
+
+model LedgerEntry {
+  id String @id @default(cuid())
+  walletType WalletType
+  walletOwnerId String?
+  walletOwner User? @relation(fields: [walletOwnerId], references: [id])
+  orderId String?
+  order Order? @relation(fields: [orderId], references: [id])
+  kind LedgerKind
+  amountMinor Int
+  currency String
+  reference String @unique
+  note String @default("")
+  createdAt DateTime @default(now())
+  @@index([walletType, walletOwnerId, currency])
+}
+
+model PayoutRequest {
+  id String @id @default(cuid())
+  userId String?
+  user User? @relation(fields: [userId], references: [id])
+  orderId String?
+  order Order? @relation(fields: [orderId], references: [id])
+  walletType WalletType
+  amountMinor Int
+  currency String
+  method String
+  destinationMasked String
+  destinationEncrypted String @default("")
+  status PayoutStatus @default(PENDING)
+  providerReference String?
+  requestedById String?
+  approvedById String?
+  paidById String?
+  adminNote String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, createdAt])
+  @@index([userId, status])
+}
+
+model Payment {
+  id String @id @default(cuid())
+  orderId String @unique
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider String
+  providerReference String? @unique
+  amountMinor Int
+  currency String
+  status PaymentStatus @default(PENDING)
+  checkoutUrl String?
+  rawStatus String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DeliveryZone {
+  id String @id @default(cuid())
+  countryCode String @unique
+  countryName String
+  currency String
+  shippingFeeMinor Int @default(0)
+  paymentMethods String @default("[\"COD\",\"BANK_TRANSFER\"]")
+  paymentInstructions String @default("")
+  isActive Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  actorId String
+  action String
+  targetId String
+  detail String @default("")
+  createdAt DateTime @default(now())
+  @@index([actorId, createdAt])
+}
+
+model PlatformSetting {
+  id String @id @default("main")
+  commissionBps Int @default(700)
+  courierPayoutBps Int @default(7000)
+  defaultShippingFeeMinor Int @default(300)
+  platformCurrency String @default("USD")
+  updatedAt DateTime @updatedAt
+}
+
+model SupportTicket {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject String
+  message String
+  status SupportStatus @default(OPEN)
+  adminNote String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, status])
+  @@index([status, createdAt])
+}

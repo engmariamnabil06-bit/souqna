@@ -1,0 +1,3 @@
+import Link from "next/link";
+import { Clock3, ShieldCheck } from "lucide-react";
+export default function PendingApproval(){return <main className="auth-page"><section className="auth-card"><span className="auth-icon"><Clock3/></span><span className="eyebrow">طلب انضمام</span><h1>طلبك قيد المراجعة</h1><p>استلمنا طلب تسجيلك كمندوب توصيل. ستتمكن من تسجيل الدخول واستخدام لوحة المندوب بعد مراجعة بياناتك واعتمادها من إدارة سوقنا.</p><div className="panel-note" style={{display:"flex",gap:8,alignItems:"center",margin:"18px 0"}}><ShieldCheck size={18}/> لا يمكن استلام طلبات توصيل قبل اعتماد الحساب.</div><Link href="/auth/login" className="btn btn-primary full">العودة لتسجيل الدخول</Link><div className="auth-switch"><Link href="/">العودة إلى سوقنا</Link></div></section></main>}

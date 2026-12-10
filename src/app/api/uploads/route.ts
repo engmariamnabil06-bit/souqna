@@ -1,0 +1,8 @@
+import{NextRequest,NextResponse}from"next/server";import{requireUser}from"@/lib/auth";import{Role}from"@prisma/client";import{mkdir,writeFile}from"node:fs/promises";import{join}from"node:path";import{randomUUID}from"node:crypto";
+export const runtime="nodejs";
+export async function POST(req:NextRequest){try{await requireUser([Role.SELLER,Role.ADMIN]);const form=await req.formData();const file=form.get("file");if(!(file instanceof File))return NextResponse.json({error:"اختاري صورة"},{status:400});const allowed=new Map([["image/jpeg","jpg"],["image/png","png"],["image/webp","webp"]]);const ext=allowed.get(file.type);if(!ext||file.size>5*1024*1024)return NextResponse.json({error:"الصورة يجب أن تكون JPG أو PNG أو WEBP وبحجم أقصى 5 ميجابايت"},{status:400});const bytes=Buffer.from(await file.arrayBuffer());
+const validSignature = ext === "jpg" ? bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
+  : ext === "png" ? bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))
+  : bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
+if (!validSignature) return NextResponse.json({error:"محتوى الملف لا يطابق نوع الصورة المعلن."},{status:400});
+const dir=join(process.cwd(),"public","uploads");await mkdir(dir,{recursive:true});const name=`${randomUUID()}.${ext}`;await writeFile(join(dir,name),bytes,{flag:"wx"});return NextResponse.json({url:`/uploads/${name}`},{status:201})}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"تعذر رفع الصورة"},{status:400})}}
