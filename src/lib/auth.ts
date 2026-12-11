@@ -1,19 +1,12 @@
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
-import { db, databaseMode } from "@/lib/db";
+import { db } from "@/lib/db";
 import type { Role } from "@prisma/client";
 const COOKIE = "souqna_session";
-const BUILT_IN_SESSION_SECRET = "souqna-built-in-session-secret-set-SESSION_SECRET-to-replace-me";
 function secret() {
   const value = process.env.SESSION_SECRET;
-  if (value && value.length >= 32) return new TextEncoder().encode(value);
-  // A deployment running the bundled catalog still needs working sign-in,
-  // without a configured secret. Any real database must set SESSION_SECRET.
-  if (databaseMode === "bundled") {
-    console.warn("SESSION_SECRET is not set; signing sessions with the built-in secret.");
-    return new TextEncoder().encode(BUILT_IN_SESSION_SECRET);
-  }
-  throw new Error("SESSION_SECRET must be set to at least 32 characters.");
+  if (!value || value.length < 32) throw new Error("SESSION_SECRET must be set to at least 32 characters.");
+  return new TextEncoder().encode(value);
 }
 export async function createSession(user: { id: string; role: Role }) {
   const token = await new SignJWT({ role: user.role }).setProtectedHeader({ alg: "HS256" }).setSubject(user.id).setIssuedAt().setExpirationTime("7d").sign(secret());

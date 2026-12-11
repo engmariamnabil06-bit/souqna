@@ -52,7 +52,9 @@ async function main() {
   }
 
   const seedUsers = [
-    { name: "إدارة سوقنا", email: "admin@souqna.local", password: "Admin12345!", role: Role.ADMIN, countryCode: "SD", preferredCurrency: "SDG" },
+    // A hosted deployment must not carry a known administrator password, so the
+    // admin account is only seeded locally unless it is asked for explicitly.
+    ...(process.env.SEED_ADMIN === "false" ? [] : [{ name: "إدارة سوقنا", email: "admin@souqna.local", password: "Admin12345!", role: Role.ADMIN, countryCode: "SD", preferredCurrency: "SDG" }]),
     { name: "محمد فتحي", email: "customer@souqna.local", password: "Customer12345!", role: Role.CUSTOMER, countryCode: "SD", preferredCurrency: "SDG" },
     { name: "خالد إبراهيم", email: "courier@souqna.local", password: "Courier12345!", role: Role.COURIER, countryCode: "SD", preferredCurrency: "SDG" }
   ];

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "predev": "npm run db:generate",
     "build": "next build",
-    "prebuild": "npm run db:generate",
+    "prebuild": "npm run db:generate && node scripts/setup-database.cjs",
     "start": "next start",
     "db:generate": "prisma generate --schema=prisma/schema.prisma",
     "db:push": "prisma db push --schema=prisma/schema.prisma",
