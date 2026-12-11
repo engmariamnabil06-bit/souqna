@@ -10,3 +10,5 @@ public/uploads/*
 
 # Catalog shipped with the repo, served when no writable database is configured
 !prisma/catalog.db
+.vercel
+.env*

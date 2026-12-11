@@ -40,9 +40,11 @@ function installBundledDatabase() {
 }
 
 function resolveDatabase(): { url?: string; mode: "configured" | "bundled" } {
+  // The schema is SQLite, so only a file URL can work. A leftover DATABASE_URL
+  // pointing at anything else makes Prisma reject the datasource outright, so it
+  // is ignored here and the bundled catalog is used instead.
   const configured = process.env.DATABASE_URL?.trim();
-  if (configured && !configured.startsWith("file:")) return { url: configured, mode: "configured" };
-  if (configured) {
+  if (configured?.startsWith("file:")) {
     const file = sqliteFilePath(configured);
     if (fs.existsSync(file) && isWritableFile(file)) return { url: configured, mode: "configured" };
   }
