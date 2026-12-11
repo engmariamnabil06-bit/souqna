@@ -23,10 +23,8 @@
 
 حسابات تجربة محلية فقط — لا تستخدميها في الإنتاج
 -------------------------------------------------
-مدير: admin@souqna.local / Admin12345!
-تاجر: seller@souqna.local / Seller12345!
-مشتري: customer@souqna.local / Customer12345!
-مندوب: courier@souqna.local / Courier12345!
+الحسابات الجاهزة: admin@souqna.local و seller@souqna.local و customer@souqna.local و courier@souqna.local.
+كلمة مرور التاجر بتتحدد من متغير البيئة SEED_SELLER_PASSWORD وقت التهيئة، والباقي باسورد عشوائي بيتولد كل مرة، فتغييرها من قاعدة البيانات لو محتاجة تدخلي بيها.
 
 غيّري كلمات المرور فورًا، ولا ترفعي ملف .env إلى GitHub.
 

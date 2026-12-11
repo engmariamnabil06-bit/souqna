@@ -1,16 +1,22 @@
 import { PrismaClient, Role, StoreStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
 import { ARAB_COUNTRIES } from "../src/lib/arab-countries";
 const prisma = new PrismaClient();
+
+// Seeded accounts never carry a password written in the repo. The hosted
+// deployment supplies SEED_SELLER_PASSWORD, everything else gets a random one.
+const sellerPassword = process.env.SEED_SELLER_PASSWORD?.trim();
+const randomPassword = () => randomBytes(18).toString("base64url");
 
 type CatalogProduct = { id: string; title: string; description: string; priceMinor: number; stock: number; categorySlug: string; imageId?: string; imageUrl?: string; storeSlug: string };
 
 const stores = [
-  { slug: "nile-store", name: "متجر النيل", description: "إلكترونيات وأجهزة مختارة بعناية.", countryCode: "SD", currency: "SDG", email: "seller@souqna.local", password: "Seller12345!", ownerName: "سارة عبد الرحمن" },
-  { slug: "bayt-sudan", name: "بيت السودان", description: "كل احتياجات البيت والعناية اليومية.", countryCode: "SD", currency: "SDG", email: "seller2@souqna.local", password: "Seller12345!", ownerName: "متجر بيت السودان" },
-  { slug: "khartoum-fashion", name: "أزياء الخرطوم", description: "ملابس وإكسسوارات بأسعار مناسبة.", countryCode: "SD", currency: "SDG", email: "seller3@souqna.local", password: "Seller12345!", ownerName: "متجر أزياء الخرطوم" },
-  { slug: "cairo-store", name: "متجر القاهرة", description: "إلكترونيات وموبايلات بضمان محلي.", countryCode: "EG", currency: "EGP", email: "seller4@souqna.local", password: "Seller12345!", ownerName: "متجر القاهرة" },
-  { slug: "bayt-misr", name: "بيت مصر", description: "مستلزمات المنزل والعناية.", countryCode: "EG", currency: "EGP", email: "seller5@souqna.local", password: "Seller12345!", ownerName: "متجر بيت مصر" }
+  { slug: "nile-store", name: "متجر النيل", description: "إلكترونيات وأجهزة مختارة بعناية.", countryCode: "SD", currency: "SDG", email: "seller@souqna.local", password: sellerPassword ?? randomPassword(), ownerName: "سارة عبد الرحمن" },
+  { slug: "bayt-sudan", name: "بيت السودان", description: "كل احتياجات البيت والعناية اليومية.", countryCode: "SD", currency: "SDG", email: "seller2@souqna.local", password: sellerPassword ?? randomPassword(), ownerName: "متجر بيت السودان" },
+  { slug: "khartoum-fashion", name: "أزياء الخرطوم", description: "ملابس وإكسسوارات بأسعار مناسبة.", countryCode: "SD", currency: "SDG", email: "seller3@souqna.local", password: sellerPassword ?? randomPassword(), ownerName: "متجر أزياء الخرطوم" },
+  { slug: "cairo-store", name: "متجر القاهرة", description: "إلكترونيات وموبايلات بضمان محلي.", countryCode: "EG", currency: "EGP", email: "seller4@souqna.local", password: sellerPassword ?? randomPassword(), ownerName: "متجر القاهرة" },
+  { slug: "bayt-misr", name: "بيت مصر", description: "مستلزمات المنزل والعناية.", countryCode: "EG", currency: "EGP", email: "seller5@souqna.local", password: sellerPassword ?? randomPassword(), ownerName: "متجر بيت مصر" }
 ];
 
 const products: CatalogProduct[] = [
@@ -54,13 +60,13 @@ async function main() {
   const seedUsers = [
     // A hosted deployment must not carry a known administrator password, so the
     // admin account is only seeded locally unless it is asked for explicitly.
-    ...(process.env.SEED_ADMIN === "false" ? [] : [{ name: "إدارة سوقنا", email: "admin@souqna.local", password: "Admin12345!", role: Role.ADMIN, countryCode: "SD", preferredCurrency: "SDG" }]),
-    { name: "محمد فتحي", email: "customer@souqna.local", password: "Customer12345!", role: Role.CUSTOMER, countryCode: "SD", preferredCurrency: "SDG" },
-    { name: "خالد إبراهيم", email: "courier@souqna.local", password: "Courier12345!", role: Role.COURIER, countryCode: "SD", preferredCurrency: "SDG" }
+    ...(process.env.SEED_ADMIN === "false" ? [] : [{ name: "إدارة سوقنا", email: "admin@souqna.local", password: process.env.SEED_ADMIN_PASSWORD ?? randomPassword(), role: Role.ADMIN, countryCode: "SD", preferredCurrency: "SDG" }]),
+    { name: "محمد فتحي", email: "customer@souqna.local", password: randomPassword(), role: Role.CUSTOMER, countryCode: "SD", preferredCurrency: "SDG" },
+    { name: "خالد إبراهيم", email: "courier@souqna.local", password: randomPassword(), role: Role.COURIER, countryCode: "SD", preferredCurrency: "SDG" }
   ];
   for (const account of seedUsers) {
     const passwordHash = await bcrypt.hash(account.password, 12);
-    await prisma.user.upsert({ where: { email: account.email }, update: { name: account.name }, create: { name: account.name, email: account.email, passwordHash, role: account.role, countryCode: account.countryCode, preferredCurrency: account.preferredCurrency } });
+    await prisma.user.upsert({ where: { email: account.email }, update: { name: account.name, passwordHash }, create: { name: account.name, email: account.email, passwordHash, role: account.role, countryCode: account.countryCode, preferredCurrency: account.preferredCurrency } });
   }
 
   const storeIds: Record<string, string> = {};
@@ -69,7 +75,7 @@ async function main() {
     const passwordHash = await bcrypt.hash(store.password, 12);
     const owner = await prisma.user.upsert({
       where: { email: store.email },
-      update: { name: store.ownerName, countryCode: store.countryCode, preferredCurrency: store.currency },
+      update: { name: store.ownerName, countryCode: store.countryCode, preferredCurrency: store.currency, passwordHash },
       create: { name: store.ownerName, email: store.email, passwordHash, role: Role.SELLER, countryCode: store.countryCode, preferredCurrency: store.currency }
     });
     sellerIds[store.slug] = owner.id;
