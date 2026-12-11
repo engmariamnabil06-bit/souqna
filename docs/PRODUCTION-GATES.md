@@ -6,7 +6,7 @@
 - Complete real contact information, legal entity details, governing law, complaint escalation and regulator details in policy pages.
 
 ## Security
-- Change all demo credentials and set a strong random SESSION_SECRET.
+- Change every seeded account password and set a strong random SESSION_SECRET.
 - Add email/SMS verification and secure password reset.
 - Add CSRF/origin protection for state-changing APIs, rate limiting, login throttling, bot protection, audit trails, CSP/security headers, dependency scanning and penetration testing.
 - Add 2FA and maker-checker controls for admin and finance roles.

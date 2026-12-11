@@ -34,7 +34,7 @@ npm run dev
 
 الريبو متوصل بـ Vercel، وأي push على main بينزل نسخة جديدة.
 
-قاعدة البيانات SQLite، وVercel ملفاته للقراءة فقط، فالكود بينسخ `prisma/demo.db` على `/tmp` ويشتغل عليه. يعني المنتجات والأقسام بتظهر عادي، لكن أي حاجة تتكتب، حساب جديد أو منتج جديد أو طلب، بتروح لما النسخة تتقفل. لو عايزة البيانات تفضل، اعملي قاعدة Postgres مجانية على Neon أو Supabase، وبدّلي `prisma/schema.prisma` بـ `prisma/schema.postgresql.prisma`، وحطي `DATABASE_URL` و`SESSION_SECRET` في إعدادات Vercel.
+قاعدة البيانات SQLite، وVercel ملفاته للقراءة فقط، فالكود بينسخ `prisma/catalog.db` على `/tmp` ويشتغل عليه. يعني المنتجات والأقسام بتظهر عادي، لكن أي حاجة تتكتب، حساب جديد أو منتج جديد أو طلب، بتروح لما النسخة تتقفل. لو عايزة البيانات تفضل، اعملي قاعدة Postgres مجانية على Neon أو Supabase، وبدّلي `prisma/schema.prisma` بـ `prisma/schema.postgresql.prisma`، وحطي `DATABASE_URL` و`SESSION_SECRET` في إعدادات Vercel.
 
 ## الدفع
 
@@ -45,6 +45,6 @@ npm run dev
 البيانات كلها من `prisma/seed.ts`. بعد أي تعديل:
 
 ```bash
-DATABASE_URL="file:./demo.db" npx prisma db push --schema=prisma/schema.prisma
-DATABASE_URL="file:./demo.db" npx tsx prisma/seed.ts
+DATABASE_URL="file:./catalog.db" npx prisma db push --schema=prisma/schema.prisma
+DATABASE_URL="file:./catalog.db" npx tsx prisma/seed.ts
 ```

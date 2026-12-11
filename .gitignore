@@ -8,5 +8,5 @@ prisma/*.db
 public/uploads/*
 !public/uploads/.gitkeep
 
-# Bundled demo catalog served when no writable database is configured
-!prisma/demo.db
+# Catalog shipped with the repo, served when no writable database is configured
+!prisma/catalog.db

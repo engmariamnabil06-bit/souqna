@@ -3,17 +3,17 @@ import bcrypt from "bcryptjs";
 import { ARAB_COUNTRIES } from "../src/lib/arab-countries";
 const prisma = new PrismaClient();
 
-type DemoProduct = { id: string; title: string; description: string; priceMinor: number; stock: number; categorySlug: string; imageId: string; storeSlug: string };
+type CatalogProduct = { id: string; title: string; description: string; priceMinor: number; stock: number; categorySlug: string; imageId: string; storeSlug: string };
 
 const stores = [
-  { slug: "nile-store", name: "متجر النيل", description: "إلكترونيات وأجهزة مختارة بعناية.", countryCode: "SD", currency: "SDG", email: "seller@souqna.local", password: "Seller12345!", ownerName: "تاجر تجريبي" },
+  { slug: "nile-store", name: "متجر النيل", description: "إلكترونيات وأجهزة مختارة بعناية.", countryCode: "SD", currency: "SDG", email: "seller@souqna.local", password: "Seller12345!", ownerName: "سارة عبد الرحمن" },
   { slug: "bayt-sudan", name: "بيت السودان", description: "كل احتياجات البيت والعناية اليومية.", countryCode: "SD", currency: "SDG", email: "seller2@souqna.local", password: "Seller12345!", ownerName: "متجر بيت السودان" },
   { slug: "khartoum-fashion", name: "أزياء الخرطوم", description: "ملابس وإكسسوارات بأسعار مناسبة.", countryCode: "SD", currency: "SDG", email: "seller3@souqna.local", password: "Seller12345!", ownerName: "متجر أزياء الخرطوم" },
   { slug: "cairo-store", name: "متجر القاهرة", description: "إلكترونيات وموبايلات بضمان محلي.", countryCode: "EG", currency: "EGP", email: "seller4@souqna.local", password: "Seller12345!", ownerName: "متجر القاهرة" },
   { slug: "bayt-misr", name: "بيت مصر", description: "مستلزمات المنزل والعناية.", countryCode: "EG", currency: "EGP", email: "seller5@souqna.local", password: "Seller12345!", ownerName: "متجر بيت مصر" }
 ];
 
-const products: DemoProduct[] = [
+const products: CatalogProduct[] = [
   { id: "seed-1", title: "سماعة لاسلكية", description: "سماعة يومية بصوت واضح وتصميم مريح، بطارية تكفي يوم كامل.", priceMinor: 2850000, stock: 24, categorySlug: "electronics", imageId: "photo-1505740420928-5e560c06d30e", storeSlug: "nile-store" },
   { id: "seed-2", title: "ساعة يد كلاسيكية", description: "ساعة بتصميم بسيط يناسب الشغل والخروج اليومي.", priceMinor: 4200000, stock: 15, categorySlug: "electronics", imageId: "photo-1523275335684-37898b6baf30", storeSlug: "nile-store" },
   { id: "seed-3", title: "لابتوب للأعمال", description: "جهاز خفيف للشغل والدراسة، مع ذاكرة تكفي البرامج اليومية.", priceMinor: 28500000, stock: 6, categorySlug: "electronics", imageId: "photo-1496181133206-80ce9b88a853", storeSlug: "nile-store" },
@@ -47,18 +47,18 @@ const categories = [
 ];
 
 async function main() {
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
-    throw new Error("Demo seeding is disabled in production. Set ALLOW_DEMO_SEED=true only for an explicitly isolated test environment.");
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_CATALOG_SEED !== "true") {
+    throw new Error("Seeding is disabled in production. Set ALLOW_CATALOG_SEED=true only for an isolated test environment.");
   }
 
-  const demoUsers = [
-    { name: "مدير سوقنا", email: "admin@souqna.local", password: "Admin12345!", role: Role.ADMIN, countryCode: "SD", preferredCurrency: "SDG" },
-    { name: "مشتري تجريبي", email: "customer@souqna.local", password: "Customer12345!", role: Role.CUSTOMER, countryCode: "SD", preferredCurrency: "SDG" },
-    { name: "مندوب تجريبي", email: "courier@souqna.local", password: "Courier12345!", role: Role.COURIER, countryCode: "SD", preferredCurrency: "SDG" }
+  const seedUsers = [
+    { name: "إدارة سوقنا", email: "admin@souqna.local", password: "Admin12345!", role: Role.ADMIN, countryCode: "SD", preferredCurrency: "SDG" },
+    { name: "محمد فتحي", email: "customer@souqna.local", password: "Customer12345!", role: Role.CUSTOMER, countryCode: "SD", preferredCurrency: "SDG" },
+    { name: "خالد إبراهيم", email: "courier@souqna.local", password: "Courier12345!", role: Role.COURIER, countryCode: "SD", preferredCurrency: "SDG" }
   ];
-  for (const demo of demoUsers) {
-    const passwordHash = await bcrypt.hash(demo.password, 12);
-    await prisma.user.upsert({ where: { email: demo.email }, update: {}, create: { name: demo.name, email: demo.email, passwordHash, role: demo.role, countryCode: demo.countryCode, preferredCurrency: demo.preferredCurrency } });
+  for (const account of seedUsers) {
+    const passwordHash = await bcrypt.hash(account.password, 12);
+    await prisma.user.upsert({ where: { email: account.email }, update: { name: account.name }, create: { name: account.name, email: account.email, passwordHash, role: account.role, countryCode: account.countryCode, preferredCurrency: account.preferredCurrency } });
   }
 
   const storeIds: Record<string, string> = {};
@@ -115,7 +115,7 @@ async function main() {
     });
   }
 
-  console.log(`Souqna demo database ready: ${stores.length} stores, ${products.length} products, ${categories.length} categories.`);
-  console.log("Demo login passwords are documented in OPEN-ME-AR.txt. Change them before deployment.");
+  console.log(`Souqna catalog ready: ${stores.length} stores, ${products.length} products, ${categories.length} categories.`);
+  console.log("Seeded account passwords are documented in OPEN-ME-AR.txt. Change them before deployment.");
 }
 main().catch(e => { console.error(e); process.exit(1); }).finally(async () => prisma.$disconnect());
