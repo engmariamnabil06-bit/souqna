@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { ARAB_COUNTRIES } from "../src/lib/arab-countries";
 const prisma = new PrismaClient();
 
-type CatalogProduct = { id: string; title: string; description: string; priceMinor: number; stock: number; categorySlug: string; imageId: string; storeSlug: string };
+type CatalogProduct = { id: string; title: string; description: string; priceMinor: number; stock: number; categorySlug: string; imageId?: string; imageUrl?: string; storeSlug: string };
 
 const stores = [
   { slug: "nile-store", name: "متجر النيل", description: "إلكترونيات وأجهزة مختارة بعناية.", countryCode: "SD", currency: "SDG", email: "seller@souqna.local", password: "Seller12345!", ownerName: "سارة عبد الرحمن" },
@@ -27,7 +27,7 @@ const products: CatalogProduct[] = [
   { id: "seed-11", title: "مجموعة عناية بالبشرة", description: "مجموعة عناية شخصية للاستخدام اليومي.", priceMinor: 2350000, stock: 20, categorySlug: "beauty", imageId: "photo-1608248543803-ba4f8c70ae0b", storeSlug: "bayt-sudan" },
   { id: "seed-12", title: "عطر شرقي", description: "عطر شرقي بريحة دافئة وثبات طويل.", priceMinor: 3800000, stock: 14, categorySlug: "beauty", imageId: "photo-1541643600914-78b084683601", storeSlug: "bayt-sudan" },
   { id: "seed-13", title: "زجاجة مياه", description: "زجاجة قابلة لإعادة الاستخدام، تحافظ على برودة الماء.", priceMinor: 650000, stock: 40, categorySlug: "daily", imageId: "photo-1602143407151-7111542de6e8", storeSlug: "bayt-sudan" },
-  { id: "seed-14", title: "عسل طبيعي", description: "عسل طبيعي معبأ في برطمان زجاجي، مناسب للفطار.", priceMinor: 1850000, stock: 25, categorySlug: "daily", imageId: "photo-1587049352846-4a222e784d38", storeSlug: "bayt-sudan" },
+  { id: "seed-14", title: "عسل طبيعي", description: "عسل طبيعي معبأ في برطمان زجاجي، مناسب للفطار.", priceMinor: 1850000, stock: 25, categorySlug: "daily", imageUrl: "/images/honey.jpg", storeSlug: "bayt-sudan" },
   { id: "seed-15", title: "ساعة ذكية", description: "ساعة ذكية تتابع الخطوات والنوم وتنبيهات الموبايل.", priceMinor: 145000, stock: 17, categorySlug: "electronics", imageId: "photo-1524805444758-089113d48a6d", storeSlug: "cairo-store" },
   { id: "seed-16", title: "موبايل اقتصادي", description: "موبايل بذاكرة مناسبة للاستخدام اليومي وبطارية تكفي اليوم.", priceMinor: 620000, stock: 9, categorySlug: "electronics", imageId: "photo-1511707171634-5f897ff02aa9", storeSlug: "cairo-store" },
   { id: "seed-17", title: "حقيبة يد جلد", description: "حقيبة يد بتصميم بسيط تناسب الشغل والخروج.", priceMinor: 89000, stock: 13, categorySlug: "fashion", imageId: "photo-1584917865442-de89df76afd3", storeSlug: "cairo-store" },
@@ -99,7 +99,7 @@ async function main() {
       isActive: true,
       categoryId: categoryIds[product.categorySlug],
       sellerId: sellerIds[product.storeSlug],
-      imageUrl: `https://images.unsplash.com/${product.imageId}?w=900&q=80&auto=format&fit=crop`
+      imageUrl: product.imageUrl ?? `https://images.unsplash.com/${product.imageId}?w=900&q=80&auto=format&fit=crop`
     };
     await prisma.product.upsert({ where: { id: product.id }, update: data, create: { id: product.id, ...data } });
   }
