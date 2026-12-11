@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
       { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }
     ] }];
   },
+  // The bundled demo catalog is read at runtime, so it has to travel with the
+  // serverless functions that touch the database.
+  outputFileTracingIncludes: { "/**": ["./prisma/demo.db"] },
   experimental: { serverActions: { bodySizeLimit: "2mb" } }
 };
 export default nextConfig;

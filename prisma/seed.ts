@@ -2,43 +2,108 @@ import { PrismaClient, Role, StoreStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { ARAB_COUNTRIES } from "../src/lib/arab-countries";
 const prisma = new PrismaClient();
+
+type DemoProduct = { id: string; title: string; description: string; priceMinor: number; stock: number; categorySlug: string; imageId: string; storeSlug: string };
+
+const stores = [
+  { slug: "nile-store", name: "متجر النيل", description: "إلكترونيات وأجهزة مختارة بعناية.", countryCode: "SD", currency: "SDG", email: "seller@souqna.local", password: "Seller12345!", ownerName: "تاجر تجريبي" },
+  { slug: "bayt-sudan", name: "بيت السودان", description: "كل احتياجات البيت والعناية اليومية.", countryCode: "SD", currency: "SDG", email: "seller2@souqna.local", password: "Seller12345!", ownerName: "متجر بيت السودان" },
+  { slug: "khartoum-fashion", name: "أزياء الخرطوم", description: "ملابس وإكسسوارات بأسعار مناسبة.", countryCode: "SD", currency: "SDG", email: "seller3@souqna.local", password: "Seller12345!", ownerName: "متجر أزياء الخرطوم" },
+  { slug: "cairo-store", name: "متجر القاهرة", description: "إلكترونيات وموبايلات بضمان محلي.", countryCode: "EG", currency: "EGP", email: "seller4@souqna.local", password: "Seller12345!", ownerName: "متجر القاهرة" },
+  { slug: "bayt-misr", name: "بيت مصر", description: "مستلزمات المنزل والعناية.", countryCode: "EG", currency: "EGP", email: "seller5@souqna.local", password: "Seller12345!", ownerName: "متجر بيت مصر" }
+];
+
+const products: DemoProduct[] = [
+  { id: "seed-1", title: "سماعة لاسلكية", description: "سماعة يومية بصوت واضح وتصميم مريح، بطارية تكفي يوم كامل.", priceMinor: 2850000, stock: 24, categorySlug: "electronics", imageId: "photo-1505740420928-5e560c06d30e", storeSlug: "nile-store" },
+  { id: "seed-2", title: "ساعة يد كلاسيكية", description: "ساعة بتصميم بسيط يناسب الشغل والخروج اليومي.", priceMinor: 4200000, stock: 15, categorySlug: "electronics", imageId: "photo-1523275335684-37898b6baf30", storeSlug: "nile-store" },
+  { id: "seed-3", title: "لابتوب للأعمال", description: "جهاز خفيف للشغل والدراسة، مع ذاكرة تكفي البرامج اليومية.", priceMinor: 28500000, stock: 6, categorySlug: "electronics", imageId: "photo-1496181133206-80ce9b88a853", storeSlug: "nile-store" },
+  { id: "seed-4", title: "كيبورد ميكانيكي", description: "كيبورد بضغطات مريحة وإضاءة خفيفة للمكتب.", priceMinor: 6750000, stock: 11, categorySlug: "electronics", imageId: "photo-1587829741301-dc798b83add3", storeSlug: "nile-store" },
+  { id: "seed-5", title: "حقيبة ظهر عملية", description: "حقيبة عملية للاستخدام اليومي والسفر، بجيوب مرتبة.", priceMinor: 1950000, stock: 30, categorySlug: "fashion", imageId: "photo-1553062407-98eeb64c6a62", storeSlug: "khartoum-fashion" },
+  { id: "seed-6", title: "حذاء رياضي خفيف", description: "حذاء خفيف للجري والمشي اليومي.", priceMinor: 3200000, stock: 18, categorySlug: "fashion", imageId: "photo-1542291026-7eec264c27ff", storeSlug: "khartoum-fashion" },
+  { id: "seed-7", title: "عباية قطنية مريحة", description: "عباية قطنية بقصة واسعة، مناسبة للاستخدام اليومي.", priceMinor: 5400000, stock: 12, categorySlug: "fashion", imageId: "photo-1595777457583-95e059d581b8", storeSlug: "khartoum-fashion" },
+  { id: "seed-8", title: "مصباح مكتبي", description: "إضاءة مريحة للمكتب أو غرفة الدراسة.", priceMinor: 1600000, stock: 22, categorySlug: "home", imageId: "photo-1507473885765-e6ed057f782c", storeSlug: "bayt-sudan" },
+  { id: "seed-9", title: "طقم أكواب زجاجية", description: "طقم أكواب زجاجية للشاي والضيافة، ست قطع.", priceMinor: 1250000, stock: 26, categorySlug: "home", imageId: "photo-1544787219-7f47ccb76574", storeSlug: "bayt-sudan" },
+  { id: "seed-10", title: "سجادة صغيرة للصالة", description: "سجادة ناعمة بمقاس مناسب للصالة أو غرفة الجلوس.", priceMinor: 4300000, stock: 8, categorySlug: "home", imageId: "photo-1600166898405-da9535204843", storeSlug: "bayt-sudan" },
+  { id: "seed-11", title: "مجموعة عناية بالبشرة", description: "مجموعة عناية شخصية للاستخدام اليومي.", priceMinor: 2350000, stock: 20, categorySlug: "beauty", imageId: "photo-1608248543803-ba4f8c70ae0b", storeSlug: "bayt-sudan" },
+  { id: "seed-12", title: "عطر شرقي", description: "عطر شرقي بريحة دافئة وثبات طويل.", priceMinor: 3800000, stock: 14, categorySlug: "beauty", imageId: "photo-1541643600914-78b084683601", storeSlug: "bayt-sudan" },
+  { id: "seed-13", title: "زجاجة مياه", description: "زجاجة قابلة لإعادة الاستخدام، تحافظ على برودة الماء.", priceMinor: 650000, stock: 40, categorySlug: "daily", imageId: "photo-1602143407151-7111542de6e8", storeSlug: "bayt-sudan" },
+  { id: "seed-14", title: "عسل طبيعي", description: "عسل طبيعي معبأ في برطمان زجاجي، مناسب للفطار.", priceMinor: 1850000, stock: 25, categorySlug: "daily", imageId: "photo-1587049352846-4a222e784d38", storeSlug: "bayt-sudan" },
+  { id: "seed-15", title: "ساعة ذكية", description: "ساعة ذكية تتابع الخطوات والنوم وتنبيهات الموبايل.", priceMinor: 145000, stock: 17, categorySlug: "electronics", imageId: "photo-1524805444758-089113d48a6d", storeSlug: "cairo-store" },
+  { id: "seed-16", title: "موبايل اقتصادي", description: "موبايل بذاكرة مناسبة للاستخدام اليومي وبطارية تكفي اليوم.", priceMinor: 620000, stock: 9, categorySlug: "electronics", imageId: "photo-1511707171634-5f897ff02aa9", storeSlug: "cairo-store" },
+  { id: "seed-17", title: "حقيبة يد جلد", description: "حقيبة يد بتصميم بسيط تناسب الشغل والخروج.", priceMinor: 89000, stock: 13, categorySlug: "fashion", imageId: "photo-1584917865442-de89df76afd3", storeSlug: "cairo-store" },
+  { id: "seed-18", title: "تيشيرت قطن", description: "تيشيرت قطن خفيف، مقاسات من S إلى XL.", priceMinor: 45000, stock: 35, categorySlug: "fashion", imageId: "photo-1519238263530-99bdd11df2ea", storeSlug: "cairo-store" },
+  { id: "seed-19", title: "كنبة قماش لمجلس", description: "كنبة قماش بمقاس مريح لمجلس البيت.", priceMinor: 540000, stock: 4, categorySlug: "home", imageId: "photo-1555041469-a586c61ea9bc", storeSlug: "bayt-misr" },
+  { id: "seed-20", title: "خلاط كهربائي", description: "خلاط كهربائي بقوة مناسبة للمطبخ اليومي.", priceMinor: 210000, stock: 10, categorySlug: "home", imageId: "photo-1585515320310-259814833e62", storeSlug: "bayt-misr" },
+  { id: "seed-21", title: "عطر فرنسي", description: "عطر خفيف بريحة منعشة تناسب النهار.", priceMinor: 76000, stock: 21, categorySlug: "beauty", imageId: "photo-1594035910387-fea47794261f", storeSlug: "bayt-misr" },
+  { id: "seed-22", title: "حقيبة سفر", description: "حقيبة سفر متوسطة بعجلات هادئة ومقبض قوي.", priceMinor: 95000, stock: 7, categorySlug: "daily", imageId: "photo-1548036328-c9fa89d128fa", storeSlug: "bayt-misr" }
+];
+
+const categories = [
+  { name: "إلكترونيات", slug: "electronics", icon: "monitor" },
+  { name: "أزياء", slug: "fashion", icon: "shirt" },
+  { name: "المنزل", slug: "home", icon: "home" },
+  { name: "الجمال والعناية", slug: "beauty", icon: "sparkles" },
+  { name: "مستلزمات يومية", slug: "daily", icon: "package" }
+];
+
 async function main() {
   if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
     throw new Error("Demo seeding is disabled in production. Set ALLOW_DEMO_SEED=true only for an explicitly isolated test environment.");
   }
-  const demos = [
+
+  const demoUsers = [
     { name: "مدير سوقنا", email: "admin@souqna.local", password: "Admin12345!", role: Role.ADMIN, countryCode: "SD", preferredCurrency: "SDG" },
-    { name: "تاجر تجريبي", email: "seller@souqna.local", password: "Seller12345!", role: Role.SELLER, countryCode: "SD", preferredCurrency: "SDG" },
     { name: "مشتري تجريبي", email: "customer@souqna.local", password: "Customer12345!", role: Role.CUSTOMER, countryCode: "SD", preferredCurrency: "SDG" },
     { name: "مندوب تجريبي", email: "courier@souqna.local", password: "Courier12345!", role: Role.COURIER, countryCode: "SD", preferredCurrency: "SDG" }
   ];
-  const users: Record<string,string> = {};
-  for (const demo of demos) {
+  for (const demo of demoUsers) {
     const passwordHash = await bcrypt.hash(demo.password, 12);
-    const u = await prisma.user.upsert({ where: { email: demo.email }, update: {}, create: { name: demo.name, email: demo.email, passwordHash, role: demo.role, countryCode: demo.countryCode, preferredCurrency: demo.preferredCurrency } });
-    users[demo.role] = u.id;
+    await prisma.user.upsert({ where: { email: demo.email }, update: {}, create: { name: demo.name, email: demo.email, passwordHash, role: demo.role, countryCode: demo.countryCode, preferredCurrency: demo.preferredCurrency } });
   }
-  const store = await prisma.store.upsert({ where: { ownerId: users.SELLER }, update: { status: StoreStatus.APPROVED }, create: { ownerId: users.SELLER, name: "متجر النيل", slug: "nile-store", description: "منتجات مختارة من متجر النيل", status: StoreStatus.APPROVED, countryCode: "SD" } });
-  const cats = [
-    ["إلكترونيات", "electronics", "monitor"], ["أزياء", "fashion", "shirt"], ["المنزل", "home", "home"], ["الجمال والعناية", "beauty", "sparkles"], ["مستلزمات يومية", "daily", "package"]
-  ];
-  const categoryIds: string[] = [];
-  for (const [name,slug,icon] of cats) {
-    const c = await prisma.category.upsert({ where: { slug }, update: { name, icon }, create: { name, slug, icon } });
-    categoryIds.push(c.id);
+
+  const storeIds: Record<string, string> = {};
+  const sellerIds: Record<string, string> = {};
+  for (const store of stores) {
+    const passwordHash = await bcrypt.hash(store.password, 12);
+    const owner = await prisma.user.upsert({
+      where: { email: store.email },
+      update: { name: store.ownerName, countryCode: store.countryCode, preferredCurrency: store.currency },
+      create: { name: store.ownerName, email: store.email, passwordHash, role: Role.SELLER, countryCode: store.countryCode, preferredCurrency: store.currency }
+    });
+    sellerIds[store.slug] = owner.id;
+    const created = await prisma.store.upsert({
+      where: { ownerId: owner.id },
+      update: { name: store.name, slug: store.slug, description: store.description, countryCode: store.countryCode, status: StoreStatus.APPROVED },
+      create: { ownerId: owner.id, name: store.name, slug: store.slug, description: store.description, countryCode: store.countryCode, status: StoreStatus.APPROVED }
+    });
+    storeIds[store.slug] = created.id;
   }
-  const products = [
-    { title: "سماعة لاسلكية", description: "سماعة يومية بصوت واضح وتصميم مريح.", priceMinor: 2850000, categoryId: categoryIds[0], imageUrl: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900" },
-    { title: "ساعة أنيقة", description: "ساعة بتصميم بسيط يناسب الاستخدام اليومي.", priceMinor: 4200000, categoryId: categoryIds[0], imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900" },
-    { title: "حقيبة عملية", description: "حقيبة عملية للاستخدام اليومي والسفر.", priceMinor: 1950000, categoryId: categoryIds[1], imageUrl: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=900" },
-    { title: "مصباح مكتبي", description: "إضاءة مريحة للمكتب أو غرفة الدراسة.", priceMinor: 1600000, categoryId: categoryIds[2], imageUrl: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=900" },
-    { title: "مجموعة عناية", description: "مجموعة عناية شخصية للاستخدام اليومي.", priceMinor: 2350000, categoryId: categoryIds[3], imageUrl: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=900" },
-    { title: "زجاجة مياه", description: "زجاجة قابلة لإعادة الاستخدام.", priceMinor: 650000, categoryId: categoryIds[4], imageUrl: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=900" }
-  ];
-  for (const p of products) {
-    await prisma.product.upsert({ where: { id: `seed-${p.title}` }, update: { ...p, sellerId: users.SELLER, currency: "SDG", stock: 25, isActive: true }, create: { id: `seed-${p.title}`, ...p, sellerId: users.SELLER, currency: "SDG", stock: 25, isActive: true } });
+
+  const categoryIds: Record<string, string> = {};
+  for (const category of categories) {
+    const row = await prisma.category.upsert({ where: { slug: category.slug }, update: { name: category.name, icon: category.icon }, create: category });
+    categoryIds[category.slug] = row.id;
   }
+
+  for (const product of products) {
+    const store = stores.find((s) => s.slug === product.storeSlug);
+    if (!store) throw new Error(`Unknown store ${product.storeSlug}`);
+    const data = {
+      title: product.title,
+      description: product.description,
+      priceMinor: product.priceMinor,
+      currency: store.currency,
+      stock: product.stock,
+      isActive: true,
+      categoryId: categoryIds[product.categorySlug],
+      sellerId: sellerIds[product.storeSlug],
+      imageUrl: `https://images.unsplash.com/${product.imageId}?w=900&q=80&auto=format&fit=crop`
+    };
+    await prisma.product.upsert({ where: { id: product.id }, update: data, create: { id: product.id, ...data } });
+  }
+
   await prisma.platformSetting.upsert({ where: { id: "main" }, update: {}, create: { id: "main", commissionBps: Number(process.env.PLATFORM_COMMISSION_BPS || 700), courierPayoutBps: Number(process.env.COURIER_PAYOUT_BPS || 7000), defaultShippingFeeMinor: Number(process.env.DEFAULT_SHIPPING_FEE_MINOR || 300), platformCurrency: "SDG" } });
+
   for (const country of ARAB_COUNTRIES) {
     const isSudan = country.code === "SD";
     const methods = isSudan ? ["COD", "BANK_TRANSFER"] : ["COD", "BANK_TRANSFER", ...(country.onlineProvider === "MYFATOORAH" ? ["MYFATOORAH"] : [])];
@@ -49,7 +114,8 @@ async function main() {
       create: { countryCode: country.code, countryName: country.name, currency: country.currency, shippingFeeMinor: country.code === "SD" ? 300 : 0, paymentMethods: JSON.stringify(methods), isActive: isSudan }
     });
   }
-  console.log("Souqna demo database ready.");
+
+  console.log(`Souqna demo database ready: ${stores.length} stores, ${products.length} products, ${categories.length} categories.`);
   console.log("Demo login passwords are documented in OPEN-ME-AR.txt. Change them before deployment.");
 }
 main().catch(e => { console.error(e); process.exit(1); }).finally(async () => prisma.$disconnect());
