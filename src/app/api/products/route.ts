@@ -4,6 +4,7 @@ import { getCurrentUser, requireUser } from "@/lib/auth";
 import { Role, StoreStatus } from "@prisma/client";
 import { getArabCountry } from "@/lib/arab-countries";
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q")?.trim();
   const category = req.nextUrl.searchParams.get("category");
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
     include: { category: true, seller: { select: { id: true, countryCode: true, name: true, store: { select: { name: true, slug: true } } } } },
     orderBy: { createdAt: "desc" }, take: 48
   });
-  return NextResponse.json({ products });
+  return NextResponse.json({ products }, { headers: { "Cache-Control": "no-store" } });
 }
 export async function POST(req: NextRequest) {
   try {
